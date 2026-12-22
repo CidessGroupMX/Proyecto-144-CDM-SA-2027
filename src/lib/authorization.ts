@@ -13,6 +13,8 @@ export type AuthorizationPrincipal = {
 export type AuthorizationRequest = {
   permission: string;
   territoryUnitId?: string;
+  /** Set for resources whose access must always be territorially scoped. */
+  requiresTerritory?: boolean;
   now?: Date;
 };
 
@@ -33,7 +35,9 @@ export function authorize(
   }
 
   if (!request.territoryUnitId) {
-    return { allowed: true, reason: "PERMISSION_AND_SCOPE_GRANTED" };
+    return request.requiresTerritory
+      ? { allowed: false, reason: "TERRITORY_SCOPE_MISSING" }
+      : { allowed: true, reason: "PERMISSION_AND_SCOPE_GRANTED" };
   }
 
   const now = request.now ?? new Date();
