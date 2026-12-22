@@ -16,7 +16,16 @@ export async function GET() {
     const codeVerifier = randomBytes(32).toString("base64url");
     const codeChallenge = createHash("sha256").update(codeVerifier).digest("base64url");
     const transactionId = randomUUID();
-    const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + 5 * 60 * 1000);
+
+    await prisma.oidcLoginTransaction.deleteMany({
+      where: { expiresAt: { lt: now } }
+    });
+
+    await prisma.userSession.deleteMany({
+      where: { expiresAt: { lt: now } }
+    });
 
     await prisma.oidcLoginTransaction.create({
       data: {
