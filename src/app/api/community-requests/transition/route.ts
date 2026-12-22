@@ -19,8 +19,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Origen no permitido." }, { status: 403 });
   }
 
-  const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (contentLength > 4_000) {
+  const rawBody = await request.text();
+  if (Buffer.byteLength(rawBody, "utf8") > 4_000) {
     return NextResponse.json({ error: "La solicitud excede el tamaño permitido." }, { status: 413 });
   }
 
@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
 
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(rawBody) as unknown;
   } catch {
     return NextResponse.json({ error: "Formato JSON inválido." }, { status: 400 });
   }
