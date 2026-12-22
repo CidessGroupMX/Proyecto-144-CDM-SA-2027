@@ -35,6 +35,7 @@ model User {
   roleAssignments UserRole[]
   territoryScopes TerritoryScope[]
   auditEvents     AuditEvent[]    @relation("AuditActor")
+  sessions        UserSession[]
   createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -165,4 +166,30 @@ model AuditEvent {
   @@index([actorUserId, occurredAt])
   @@index([resource, resourceId, occurredAt])
   @@map("audit_events")
+}
+
+model UserSession {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt, expiresAt])
+  @@map("user_sessions")
+}
+
+model OidcLoginTransaction {
+  id           String    @id @default(uuid()) @db.Uuid
+  stateHash    String    @unique @map("state_hash") @db.Char(64)
+  nonce        String    @db.VarChar(128)
+  codeVerifier String    @map("code_verifier") @db.VarChar(128)
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(6)
+  consumedAt   DateTime? @map("consumed_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([expiresAt, consumedAt])
+  @@map("oidc_login_transactions")
 }
