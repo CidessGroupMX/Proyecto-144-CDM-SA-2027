@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isSessionValid } from "@/lib/session-policy";
+import { isSessionValid } from "./session-policy";
 
 const now = new Date("2026-12-22T20:00:00.000Z");
 const validSession = () => ({
