@@ -5,7 +5,7 @@ const now = new Date("2026-12-22T12:00:00.000Z");
 const activePrincipal: AuthorizationPrincipal = {
   userId: "user-1",
   status: "ACTIVE",
-  permissions: ["requests:read"],
+  permissions: ["requests:read", "dashboard:read"],
   territoryScopes: [{
     territoryUnitId: "territory-1",
     validFrom: new Date("2026-12-01T00:00:00.000Z"),
@@ -26,15 +26,31 @@ describe("authorize", () => {
       .toBe("PERMISSION_MISSING");
   });
 
-  it("allows a granted permission without territorial restriction", () => {
-    expect(authorize(activePrincipal, { permission: "requests:read", now }).allowed).toBe(true);
+  it("allows a non-territorial permission without a territory identifier", () => {
+    expect(authorize(activePrincipal, { permission: "dashboard:read", now }).allowed).toBe(true);
+  });
+
+  it("requires a territory identifier for territorial operations", () => {
+    expect(authorize(activePrincipal, {
+      permission: "requests:read",
+      requiresTerritory: true,
+      now
+    }).reason).toBe("TERRITORY_SCOPE_MISSING");
   });
 
   it("allows only an active, in-date territorial scope", () => {
-    expect(authorize(activePrincipal, { permission: "requests:read", territoryUnitId: "territory-1", now }).allowed)
-      .toBe(true);
-    expect(authorize(activePrincipal, { permission: "requests:read", territoryUnitId: "territory-2", now }).reason)
-      .toBe("TERRITORY_SCOPE_MISSING");
+    expect(authorize(activePrincipal, {
+      permission: "requests:read",
+      territoryUnitId: "territory-1",
+      requiresTerritory: true,
+      now
+    }).allowed).toBe(true);
+    expect(authorize(activePrincipal, {
+      permission: "requests:read",
+      territoryUnitId: "territory-2",
+      requiresTerritory: true,
+      now
+    }).reason).toBe("TERRITORY_SCOPE_MISSING");
   });
 
   it("denies expired and revoked territorial scopes", () => {
@@ -46,9 +62,17 @@ describe("authorize", () => {
       ...activePrincipal.territoryScopes[0],
       revokedAt: new Date("2026-12-21T00:00:00.000Z")
     }] };
-    expect(authorize(expired, { permission: "requests:read", territoryUnitId: "territory-1", now }).allowed)
-      .toBe(false);
-    expect(authorize(revoked, { permission: "requests:read", territoryUnitId: "territory-1", now }).allowed)
-      .toBe(false);
+    expect(authorize(expired, {
+      permission: "requests:read",
+      territoryUnitId: "territory-1",
+      requiresTerritory: true,
+      now
+    }).allowed).toBe(false);
+    expect(authorize(revoked, {
+      permission: "requests:read",
+      territoryUnitId: "territory-1",
+      requiresTerritory: true,
+      now
+    }).allowed).toBe(false);
   });
 });
