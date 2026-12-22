@@ -1,5 +1,33 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
+/**
+ * Applies application-specific OIDC claim checks after jose verifies the
+ * signature, issuer, audience, token age and temporal claims.
+ */
+export function assertOidcIdentityClaims(
+  payload: Record<string, unknown>,
+  expectedNonce: string,
+  clientId: string
+): asserts payload is Record<string, unknown> & { sub: string } {
+  const audience = payload.aud;
+  const invalidAuthorizedParty =
+    (Array.isArray(audience) && audience.length > 1 && payload.azp !== clientId) ||
+    (typeof payload.azp === "string" && payload.azp !== clientId);
+
+  if (
+    typeof expectedNonce !== "string" ||
+    payload.nonce !== expectedNonce ||
+    typeof payload.sub !== "string" ||
+    payload.sub.length === 0 ||
+    payload.sub.length > 255 ||
+    typeof payload.exp !== "number" ||
+    typeof payload.iat !== "number" ||
+    invalidAuthorizedParty
+  ) {
+    throw new Error("OIDC ID token claims are invalid.");
+  }
+}
+
 export type OidcSettings = {
   issuer: string;
   clientId: string;
@@ -144,21 +172,7 @@ export async function exchangeCodeAndVerifyIdToken(input: {
   });
 
   const payload = verified.payload;
-  const audience = payload.aud;
-  const invalidAuthorizedParty =
-    (Array.isArray(audience) && audience.length > 1 && payload.azp !== settings.clientId) ||
-    (typeof payload.azp === "string" && payload.azp !== settings.clientId);
-  if (
-    payload.nonce !== input.nonce ||
-    typeof payload.sub !== "string" ||
-    !payload.sub ||
-    payload.sub.length > 255 ||
-    typeof payload.exp !== "number" ||
-    typeof payload.iat !== "number" ||
-    invalidAuthorizedParty
-  ) {
-    throw new Error("OIDC ID token claims are invalid.");
-  }
+  assertOidcIdentityClaims(payload, input.nonce, settings.clientId);
 
   return { issuer: settings.issuer, subject: payload.sub };
 }
