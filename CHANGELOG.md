@@ -32,3 +32,13 @@ Los cambios relevantes de Proyecto 144 CDM SA 2027 se registran aquí.
 - No authentication/authorization provider, production rate limiting, deployment, or production data handling is implemented.
 - Hardened CI with job-wide `DATABASE_URL`, bounded execution time, and concurrency cancellation; removed npm cache dependency until a reviewed lockfile is committed.
 - Dependency installation, database migration, automated tests, and build have not been executed in this environment; CI is configured to verify these after push/PR update.
+
+## 2026-12-22 — Secure Community Operations foundation
+
+- Added local identity, role, permission, time-bounded role assignment, territorial scope, and audit-event models to Prisma.
+- Added the corresponding additive PostgreSQL migration; existing community request tables are preserved.
+- Added a deny-by-default authorization policy requiring an active principal, explicit permission, and valid territorial scope where applicable.
+- Added unit tests for inactive users, missing permissions, territorial isolation, expired scopes, and revoked scopes.
+- Documented the implementation contract and the remaining OIDC/session/route integration gates.
+- These controls are not yet connected to live authentication or protected endpoints; no real user accounts or citizen data should be introduced.
+- Prisma generation, migration execution, tests, lint, typecheck, and build remain pending CI evidence.
