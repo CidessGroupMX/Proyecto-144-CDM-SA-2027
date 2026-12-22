@@ -9,6 +9,32 @@ import { REQUEST_STATUSES } from "@/lib/request-workflow";
 
 export const runtime = "nodejs";
 
+async function readBoundedBody(request: Request, maxBytes: number): Promise<string> {
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    totalBytes += value.byteLength;
+    if (totalBytes > maxBytes) {
+      await reader.cancel();
+      throw new Error("BODY_TOO_LARGE");
+    }
+    chunks.push(value);
+  }
+
+  const body = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(body);
+}
+
 const transitionSchema = z.object({
   publicReference: z.string().regex(/^P144-[A-F0-9]{10}$/),
   nextStatus: z.enum(REQUEST_STATUSES)
@@ -19,8 +45,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Origen no permitido." }, { status: 403 });
   }
 
-  const rawBody = await request.text();
-  if (Buffer.byteLength(rawBody, "utf8") > 4_000) {
+  const declaredLength = Number(request.headers.get("content-length") ?? 0);
+  if (declaredLength > 4_000) {
+    return NextResponse.json({ error: "La solicitud excede el tamaño permitido." }, { status: 413 });
+  }
+
+  let rawBody: string;
+  try {
+    rawBody = await readBoundedBody(request, 4_000);
+  } catch {
     return NextResponse.json({ error: "La solicitud excede el tamaño permitido." }, { status: 413 });
   }
 
