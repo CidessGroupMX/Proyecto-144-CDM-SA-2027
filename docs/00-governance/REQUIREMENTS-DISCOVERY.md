@@ -1,36 +1,43 @@
 # Requirements Discovery Register
 
-**Estado:** Plantilla de levantamiento — pendiente de validación del patrocinador.
+**Estado:** Actualizado con contexto del proyecto; pendiente de talleres de validación.
 
-## 1. Contexto y problema
-- Problema que debe resolver:
-- Situación actual:
-- Resultado esperado:
-- Evidencia de la necesidad:
+## 1. Propósito
+Red municipal abierta, plural, voluntaria y transparente para escuchar a la ciudadanía, organizar participación comunitaria, canalizar gestiones, formar liderazgos cívicos y rendir cuentas.
 
-## 2. Actores y partes interesadas
-| Actor | Responsabilidad | Necesidades | Nivel de acceso |
+## 2. Contexto territorial
+- Municipio inicial: Salvador Alvarado, Sinaloa, región del Évora.
+- Planeación territorial: 12 polígonos y 144 unidades de referencia, sujetas a validación cartográfica.
+- Horizonte inicial: 180 días.
+- Horizonte estratégico: 2027–2030.
+- Posible expansión: Mocorito y Angostura, solo tras evaluación y aprobación.
+
+## 3. Requisitos confirmados
+| ID | Requisito | Prioridad | Criterio de aceptación |
 |---|---|---|---|
-| Patrocinador | Por confirmar | Por levantar | Por definir |
-| Operador | Por confirmar | Por levantar | Por definir |
-| Administrador | Por confirmar | Por levantar | Por definir |
-| Usuario externo | Por confirmar | Por levantar | Por definir |
+| REQ-001 | Independencia de D360 OS | Obligatorio | Sin dependencias, identidad, datos ni pipeline compartidos |
+| REQ-002 | Participación plural y voluntaria | Obligatorio | Adhesión libre, revocable y sin discriminación |
+| REQ-003 | Gestión trazable de propuestas y solicitudes | Alta | Folio, estado, responsable y respuesta verificables |
+| REQ-004 | Organización territorial de referencia | Alta | Catálogo validado de 12 polígonos/144 unidades |
+| REQ-005 | Formación de liderazgos cívicos | Alta | Actividades y resultados formativos documentados |
+| REQ-006 | Programas comunitarios medibles | Alta | Fichas, responsables, presupuesto e indicadores |
+| REQ-007 | Transparencia y rendición de cuentas | Obligatorio | Informes periódicos agregados y recursos comprobables |
+| REQ-008 | Observatorio Ciudadano 144 | Alta | Indicadores agregados con metodología pública |
+| REQ-009 | Privacidad y no perfilamiento político | Obligatorio | No existen campos ni procesos para preferencias políticas o inferencias |
 
-## 3. Procesos y casos de uso
-Por cada proceso registrar: disparador, actor, precondiciones, flujo principal, excepciones, datos, resultado y controles.
+## 4. Requisitos por validar
+- Diez programas comunitarios: nombre, población destinataria, alcance, presupuesto y resultados.
+- Órgano coordinador, nombramientos, responsabilidades y mecanismos de supervisión.
+- Canales de atención y accesibilidad.
+- Metas cuantitativas y línea base.
+- Normativa aplicable, conservación documental y tratamiento de datos.
+- Presupuesto, equipo y calendario operativo detallado.
 
-## 4. Requisitos
-| ID | Descripción | Prioridad | Fuente | Criterio de aceptación | Estado |
-|---|---|---|---|---|---|
-| REQ-F-001 | Mantener separación del repositorio y ciclo de vida respecto de D360 OS. | Obligatorio | Patrocinador | No existen dependencias ni integraciones implícitas con D360 OS. | Confirmado |
-| REQ-F-002 | Documentar arquitectura antes de implementar módulos operativos. | Obligatorio | Plan acordado | Arquitectura y decisiones revisadas y versionadas. | En curso |
-| REQ-F-003 | Identidad y autorización preceden a operaciones protegidas. | Obligatorio | Plan acordado | Matriz de acceso y pruebas de autorización aprobadas. | Pendiente |
+## 5. Actores
+Consejo coordinador, coordinaciones territoriales, enlaces comunitarios, facilitadores, responsables de programa, Observatorio, participantes voluntarios, ciudadanía y revisores.
 
-## 5. Atributos de calidad
-Definir objetivos medibles para seguridad, disponibilidad, rendimiento, escalabilidad, accesibilidad, interoperabilidad, mantenibilidad, recuperación y costo.
-
-## 6. Restricciones
-Jurisdicciones, regulación aplicable, presupuesto, calendario, sistemas existentes, residencia de datos y proveedores: pendientes de levantamiento.
+## 6. Exclusiones
+No desarrollar propaganda electoral, persuasión política individualizada, segmentación por preferencias, padrones de votantes, bases de afiliación ni condicionamiento de servicios a actividad política.
 
 ## 7. Trazabilidad
-Cada requisito deberá enlazar su fuente, decisión, componente, prueba y evidencia de aceptación.
+Cada requisito debe enlazar fuente, decisión, componente, prueba y evidencia de aceptación.
