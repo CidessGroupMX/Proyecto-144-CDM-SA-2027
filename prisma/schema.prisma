@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RequestStatus {
+  RECEIVED
+  VALIDATED
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+  REJECTED
+}
+
+enum RequestCategory {
+  COMMUNITY_INFRASTRUCTURE
+  PUBLIC_SPACE
+  ENVIRONMENT
+  ACCESSIBILITY
+  COMMUNITY_ACTIVITY
+  OTHER
+}
+
+model TerritoryUnit {
+  id          String             @id @default(uuid()) @db.Uuid
+  polygonCode String             @map("polygon_code") @db.VarChar(32)
+  unitCode    String             @map("unit_code") @db.VarChar(32)
+  status      String             @default("PENDING_VALIDATION") @db.VarChar(32)
+  sourceVersion String?          @map("source_version") @db.VarChar(100)
+  requests    CommunityRequest[]
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([polygonCode, unitCode])
+  @@map("territory_units")
+}
+
+model CommunityRequest {
+  id              String            @id @default(uuid()) @db.Uuid
+  publicReference String            @unique @map("public_reference") @db.VarChar(24)
+  territoryUnitId String            @map("territory_unit_id") @db.Uuid
+  territoryUnit   TerritoryUnit     @relation(fields: [territoryUnitId], references: [id], onDelete: Restrict)
+  category        RequestCategory
+  description     String            @db.VarChar(2000)
+  status          RequestStatus     @default(RECEIVED)
+  events          CaseEvent[]
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([territoryUnitId, createdAt])
+  @@index([status, createdAt])
+  @@map("community_requests")
+}
+
+model CaseEvent {
+  id          String           @id @default(uuid()) @db.Uuid
+  requestId   String           @map("request_id") @db.Uuid
+  request     CommunityRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  eventType   String           @map("event_type") @db.VarChar(40)
+  description String           @db.VarChar(500)
+  actorRef    String?          @map("actor_ref") @db.VarChar(100)
+  occurredAt  DateTime         @default(now()) @map("occurred_at") @db.Timestamptz(6)
+
+  @@index([requestId, occurredAt])
+  @@map("case_events")
+}
