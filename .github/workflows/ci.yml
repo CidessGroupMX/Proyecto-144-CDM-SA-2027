@@ -8,15 +8,23 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: proyecto144-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   quality:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/proyecto144?schema=public
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
+      # The lockfile is generated deterministically from package.json until
+      # the project commits its first reviewed package-lock.json.
       - run: npm install --package-lock-only --ignore-scripts
       - run: npm ci
       - run: npm run db:generate
@@ -24,5 +32,3 @@ jobs:
       - run: npm run lint
       - run: npm run test
       - run: npm run build
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/proyecto144?schema=public
