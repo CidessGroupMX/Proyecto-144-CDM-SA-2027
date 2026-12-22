@@ -26,18 +26,98 @@ enum RequestCategory {
   OTHER
 }
 
+model User {
+  id              String          @id @default(uuid()) @db.Uuid
+  oidcIssuer      String          @map("oidc_issuer") @db.VarChar(500)
+  oidcSubject     String          @map("oidc_subject") @db.VarChar(255)
+  status          String          @default("PENDING") @db.VarChar(24)
+  displayLabel    String?         @map("display_label") @db.VarChar(120)
+  roleAssignments UserRole[]
+  territoryScopes TerritoryScope[]
+  auditEvents     AuditEvent[]    @relation("AuditActor")
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([oidcIssuer, oidcSubject])
+  @@index([status])
+  @@map("users")
+}
+
+model Role {
+  id          String           @id @default(uuid()) @db.Uuid
+  code        String           @unique @db.VarChar(64)
+  description String           @db.VarChar(300)
+  assignments UserRole[]
+  permissions RolePermission[]
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String           @id @default(uuid()) @db.Uuid
+  code        String           @unique @db.VarChar(100)
+  description String           @db.VarChar(300)
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String     @map("role_id") @db.Uuid
+  permissionId String     @map("permission_id") @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model UserRole {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  roleId      String    @map("role_id") @db.Uuid
+  assignedBy  String?   @map("assigned_by") @db.Uuid
+  validFrom   DateTime  @default(now()) @map("valid_from") @db.Timestamptz(6)
+  validUntil  DateTime? @map("valid_until") @db.Timestamptz(6)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(6)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role        Role      @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@index([userId, revokedAt, validUntil])
+  @@map("user_roles")
+}
+
 model TerritoryUnit {
-  id          String             @id @default(uuid()) @db.Uuid
-  polygonCode String             @map("polygon_code") @db.VarChar(32)
-  unitCode    String             @map("unit_code") @db.VarChar(32)
-  status      String             @default("PENDING_VALIDATION") @db.VarChar(32)
-  sourceVersion String?          @map("source_version") @db.VarChar(100)
-  requests    CommunityRequest[]
-  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id             String           @id @default(uuid()) @db.Uuid
+  polygonCode    String           @map("polygon_code") @db.VarChar(32)
+  unitCode       String           @map("unit_code") @db.VarChar(32)
+  status         String           @default("PENDING_VALIDATION") @db.VarChar(32)
+  sourceVersion  String?          @map("source_version") @db.VarChar(100)
+  requests       CommunityRequest[]
+  userScopes     TerritoryScope[]
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@unique([polygonCode, unitCode])
   @@map("territory_units")
+}
+
+model TerritoryScope {
+  id               String        @id @default(uuid()) @db.Uuid
+  userId           String        @map("user_id") @db.Uuid
+  territoryUnitId  String        @map("territory_unit_id") @db.Uuid
+  grantedBy        String?       @map("granted_by") @db.Uuid
+  validFrom        DateTime      @default(now()) @map("valid_from") @db.Timestamptz(6)
+  validUntil       DateTime?     @map("valid_until") @db.Timestamptz(6)
+  revokedAt        DateTime?     @map("revoked_at") @db.Timestamptz(6)
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  territoryUnit    TerritoryUnit @relation(fields: [territoryUnitId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, territoryUnitId, validFrom])
+  @@index([userId, revokedAt, validUntil])
+  @@map("territory_scopes")
 }
 
 model CommunityRequest {
@@ -68,4 +148,21 @@ model CaseEvent {
 
   @@index([requestId, occurredAt])
   @@map("case_events")
+}
+
+model AuditEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  actorUserId String?  @map("actor_user_id") @db.Uuid
+  actor       User?    @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  action      String   @db.VarChar(100)
+  resource    String   @db.VarChar(100)
+  resourceId  String?  @map("resource_id") @db.VarChar(100)
+  outcome     String   @db.VarChar(24)
+  reasonCode  String?  @map("reason_code") @db.VarChar(80)
+  requestId   String?  @map("request_id") @db.VarChar(100)
+  occurredAt  DateTime @default(now()) @map("occurred_at") @db.Timestamptz(6)
+
+  @@index([actorUserId, occurredAt])
+  @@index([resource, resourceId, occurredAt])
+  @@map("audit_events")
 }
