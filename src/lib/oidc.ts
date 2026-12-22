@@ -26,6 +26,15 @@ export function getOidcSettings(): OidcSettings {
 
   const issuerUrl = new URL(issuer);
   const redirectUrl = new URL(redirectUri);
+  if (
+    issuerUrl.username || issuerUrl.password || issuerUrl.search || issuerUrl.hash ||
+    redirectUrl.username || redirectUrl.password || redirectUrl.hash
+  ) {
+    throw new Error("OIDC URLs contain unsupported components.");
+  }
+  if (issuer.length > 500 || clientId.length > 255) {
+    throw new Error("OIDC issuer or client ID exceeds the supported length.");
+  }
   const isLocal = issuerUrl.hostname === "localhost" || issuerUrl.hostname === "127.0.0.1";
   if (process.env.NODE_ENV === "production" && (issuerUrl.protocol !== "https:" || redirectUrl.protocol !== "https:")) {
     throw new Error("OIDC issuer and redirect URI must use HTTPS in production.");
@@ -129,16 +138,21 @@ export async function exchangeCodeAndVerifyIdToken(input: {
   const verified = await jwtVerify(tokenPayload.id_token, jwks, {
     issuer: settings.issuer,
     audience: settings.clientId,
-    algorithms: ["RS256", "ES256"]
+    algorithms: ["RS256", "ES256"],
+    maxTokenAge: "10m",
+    clockTolerance: 5
   });
 
   const payload = verified.payload;
   const audience = payload.aud;
-  const invalidAuthorizedParty = Array.isArray(audience) && audience.length > 1 && payload.azp !== settings.clientId;
+  const invalidAuthorizedParty =
+    (Array.isArray(audience) && audience.length > 1 && payload.azp !== settings.clientId) ||
+    (typeof payload.azp === "string" && payload.azp !== settings.clientId);
   if (
     payload.nonce !== input.nonce ||
     typeof payload.sub !== "string" ||
     !payload.sub ||
+    payload.sub.length > 255 ||
     typeof payload.exp !== "number" ||
     typeof payload.iat !== "number" ||
     invalidAuthorizedParty
