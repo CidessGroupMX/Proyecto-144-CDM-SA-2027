@@ -11,10 +11,11 @@ export default function HomePage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formElement = event.currentTarget;
     setBusy(true);
     setError("");
     setResult(null);
-    const form = new FormData(event.currentTarget);
+    const form = new FormData(formElement);
     const payload = Object.fromEntries(form.entries());
 
     try {
@@ -26,7 +27,7 @@ export default function HomePage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "No fue posible registrar la solicitud.");
       setResult(data);
-      event.currentTarget.reset();
+      formElement.reset();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error inesperado.");
     } finally {
