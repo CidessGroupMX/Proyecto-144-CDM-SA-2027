@@ -30,4 +30,5 @@ Los cambios relevantes de Proyecto 144 CDM SA 2027 se registran aquí.
 - Added input schema tests, Vitest configuration, and GitHub Actions CI workflow.
 - Updated setup and security notes. The prototype does not collect contact details and is not an official service channel.
 - No authentication/authorization provider, production rate limiting, deployment, or production data handling is implemented.
+- Hardened CI with job-wide `DATABASE_URL`, bounded execution time, and concurrency cancellation; removed npm cache dependency until a reviewed lockfile is committed.
 - Dependency installation, database migration, automated tests, and build have not been executed in this environment; CI is configured to verify these after push/PR update.
