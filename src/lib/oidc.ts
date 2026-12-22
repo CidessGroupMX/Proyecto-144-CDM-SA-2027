@@ -34,7 +34,7 @@ export function getOidcSettings(): OidcSettings {
     throw new Error("OIDC issuer must use HTTPS unless it is a local development provider.");
   }
 
-  return { issuer: issuerUrl.toString().replace(/\/$/, ""), clientId, clientSecret: clientSecret || undefined, redirectUri: redirectUrl.toString() };
+  return { issuer, clientId, clientSecret: clientSecret || undefined, redirectUri: redirectUrl.toString() };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -132,8 +132,18 @@ export async function exchangeCodeAndVerifyIdToken(input: {
     algorithms: ["RS256", "ES256"]
   });
 
-  if (verified.payload.nonce !== input.nonce || typeof verified.payload.sub !== "string" || !verified.payload.sub) {
-    throw new Error("OIDC ID token nonce or subject is invalid.");
+  const payload = verified.payload;
+  const audience = payload.aud;
+  const invalidAuthorizedParty = Array.isArray(audience) && audience.length > 1 && payload.azp !== settings.clientId;
+  if (
+    payload.nonce !== input.nonce ||
+    typeof payload.sub !== "string" ||
+    !payload.sub ||
+    typeof payload.exp !== "number" ||
+    typeof payload.iat !== "number" ||
+    invalidAuthorizedParty
+  ) {
+    throw new Error("OIDC ID token claims are invalid.");
   }
 
   return { issuer: settings.issuer, subject: verified.payload.sub };
