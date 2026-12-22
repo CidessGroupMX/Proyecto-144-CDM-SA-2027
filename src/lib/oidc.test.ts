@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertOidcIdentityClaims } from "@/lib/oidc";
+import { assertOidcIdentityClaims } from "./oidc";
 
 const validClaims = () => ({
   iss: "https://identity.example.test",
