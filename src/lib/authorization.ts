@@ -34,8 +34,9 @@ export function authorize(
     return { allowed: false, reason: "PERMISSION_MISSING" };
   }
 
+  const requiresTerritory = request.requiresTerritory === true || request.permission.startsWith("requests:");
   if (!request.territoryUnitId) {
-    return request.requiresTerritory
+    return requiresTerritory
       ? { allowed: false, reason: "TERRITORY_SCOPE_MISSING" }
       : { allowed: true, reason: "PERMISSION_AND_SCOPE_GRANTED" };
   }
