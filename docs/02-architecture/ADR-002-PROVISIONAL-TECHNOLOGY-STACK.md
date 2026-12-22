@@ -1,6 +1,6 @@
 # ADR-002 — Propuesta provisional de stack tecnológico
 
-- Estado: **Propuesto; pendiente de aprobación**
+- Estado: **Aprobado provisionalmente por el responsable del proyecto; validación operativa pendiente**
 - Fecha: 2026-12-22
 - Alcance: plataforma municipal Proyecto 144
 - Independencia: repositorio, identidad, datos, secretos, despliegue y ciclo de vida propios; no reutiliza componentes de D360.
@@ -16,7 +16,7 @@ Restricciones obligatorias:
 - Portabilidad de despliegue y exportación de datos.
 - Sin perfiles de preferencias políticas, intención de voto, afiliación partidista ni segmentación persuasiva.
 
-## Propuesta para evaluación
+## Stack provisional aprobado para construcción
 
 | Capa | Opción propuesta | Motivo | Condición |
 |---|---|---|---|
@@ -30,11 +30,11 @@ Restricciones obligatorias:
 | CI | GitHub Actions | Automatización en el repositorio existente | Secretos mínimos y permisos restringidos |
 | Observabilidad | Logs estructurados + métricas | Diagnóstico sin exponer datos personales | Redacción de PII |
 
-## Decisión recomendada
+## Decisión
 
-Adoptar provisionalmente un **monolito modular TypeScript**, PostgreSQL y API REST documentada. No introducir microservicios, colas, analítica avanzada ni infraestructura compleja hasta demostrar una necesidad operacional.
+Adoptar para la construcción del MVP un **monolito modular TypeScript**, Next.js, PostgreSQL, Prisma, OIDC y GitHub Actions. Esta aprobación permite implementar la base técnica; no equivale a aprobar un proveedor OIDC, alojamiento productivo ni el tratamiento de datos reales. No introducir microservicios, colas, analítica avanzada ni infraestructura compleja hasta demostrar una necesidad operacional.
 
-No se autoriza todavía la creación de dependencias, migraciones ni recursos de nube. La propuesta requiere validación del responsable del proyecto y comprobación de costos, soporte, seguridad, disponibilidad y obligaciones legales.
+La selección del proveedor OIDC y del alojamiento permanece abierta. Antes de producción se comprobarán costos, soporte, seguridad, disponibilidad, residencia/transferencia de datos y obligaciones legales.
 
 ## Criterios de aceptación
 
