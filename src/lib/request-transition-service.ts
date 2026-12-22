@@ -11,6 +11,7 @@ export class RequestTransitionError extends Error {
   constructor(
     public readonly code:
       | "REQUEST_NOT_FOUND"
+      | "PRINCIPAL_INACTIVE"
       | "TRANSITION_NOT_ALLOWED"
       | "PERMISSION_MISSING"
       | "TERRITORY_SCOPE_MISSING"
