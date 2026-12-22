@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { loadAuthorizationPrincipal } from "@/lib/principal-loader";
+import { isSessionValid } from "@/lib/session-policy";
 
 export const SESSION_COOKIE_NAME =
   process.env.NODE_ENV === "production" ? "__Host-p144_session" : "p144_session";
@@ -25,20 +26,6 @@ export function secureCookieOptions(maxAge: number) {
   };
 }
 
-export type SessionValidityInput = {
-  expiresAt: Date;
-  revokedAt: Date | null;
-  userStatus: string;
-};
-
-/** A session is invalid at the exact expiry instant and whenever revoked or inactive. */
-export function isSessionValid(session: SessionValidityInput, now: Date): boolean {
-  return (
-    session.revokedAt === null &&
-    session.expiresAt.getTime() > now.getTime() &&
-    session.userStatus === "ACTIVE"
-  );
-}
 
 export function hasTrustedOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
