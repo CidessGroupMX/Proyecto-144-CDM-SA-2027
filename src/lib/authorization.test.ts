@@ -33,7 +33,6 @@ describe("authorize", () => {
   it("requires a territory identifier for territorial operations", () => {
     expect(authorize(activePrincipal, {
       permission: "requests:read",
-      requiresTerritory: true,
       now
     }).reason).toBe("TERRITORY_SCOPE_MISSING");
   });
