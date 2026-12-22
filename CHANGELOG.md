@@ -21,3 +21,13 @@ Los cambios relevantes de Proyecto 144 CDM SA 2027 se registran aquí.
 - Added implementation sequence and Definition of Done.
 - No runtime code, database migration, secrets, or production resources were created.
 - Main remains unchanged; work is committed to the foundation branch for review.
+
+## 2026-12-22 — Executable foundation prototype
+
+- Added Next.js/React TypeScript application scaffold and project scripts.
+- Added Prisma PostgreSQL schema and initial SQL migration for territory references, community requests, and append-only case events.
+- Added a demonstration intake UI and validated API endpoint; endpoint is disabled unless explicitly enabled in local development and is blocked in every other environment.
+- Added input schema tests, Vitest configuration, and GitHub Actions CI workflow.
+- Updated setup and security notes. The prototype does not collect contact details and is not an official service channel.
+- No authentication/authorization provider, production rate limiting, deployment, or production data handling is implemented.
+- Dependency installation, database migration, automated tests, and build have not been executed in this environment; CI is configured to verify these after push/PR update.
