@@ -71,6 +71,9 @@ export async function GET(request: NextRequest) {
       return fail(403, "La cuenta no está provisionada o no se encuentra activa.");
     }
 
+    const appBaseUrl = process.env.APP_BASE_URL;
+    if (!appBaseUrl) throw new Error("APP_BASE_URL is not configured.");
+
     const sessionToken = randomBytes(32).toString("base64url");
     const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
     await prisma.userSession.create({
@@ -80,9 +83,6 @@ export async function GET(request: NextRequest) {
         expiresAt
       }
     });
-
-    const appBaseUrl = process.env.APP_BASE_URL;
-    if (!appBaseUrl) throw new Error("APP_BASE_URL is not configured.");
 
     const response = NextResponse.redirect(new URL("/", appBaseUrl));
     response.cookies.set(
