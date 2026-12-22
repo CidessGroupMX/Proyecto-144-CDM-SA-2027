@@ -25,6 +25,21 @@ export function secureCookieOptions(maxAge: number) {
   };
 }
 
+export type SessionValidityInput = {
+  expiresAt: Date;
+  revokedAt: Date | null;
+  userStatus: string;
+};
+
+/** A session is invalid at the exact expiry instant and whenever revoked or inactive. */
+export function isSessionValid(session: SessionValidityInput, now: Date): boolean {
+  return (
+    session.revokedAt === null &&
+    session.expiresAt.getTime() > now.getTime() &&
+    session.userStatus === "ACTIVE"
+  );
+}
+
 export function hasTrustedOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
   const baseUrl = process.env.APP_BASE_URL;
@@ -64,9 +79,14 @@ export async function getCurrentAuthorizationPrincipal() {
 
   if (
     !session ||
-    session.revokedAt !== null ||
-    session.expiresAt.getTime() <= now.getTime() ||
-    session.user.status !== "ACTIVE"
+    !isSessionValid(
+      {
+        expiresAt: session.expiresAt,
+        revokedAt: session.revokedAt,
+        userStatus: session.user.status
+      },
+      now
+    )
   ) {
     return null;
   }
