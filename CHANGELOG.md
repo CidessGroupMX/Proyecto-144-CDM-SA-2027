@@ -51,3 +51,14 @@ Los cambios relevantes de Proyecto 144 CDM SA 2027 se registran aquí.
 - Added tests for territorial-scope enforcement and documented transaction, concurrency, and security boundaries.
 - The transition service is not exposed through an HTTP route; verified OIDC identity and secure sessions remain prerequisites.
 - PostgreSQL migration execution, integration tests, Prisma generation, and CI validation remain pending.
+
+## 2026-12-22 — OIDC Authentication and Secure Sessions V1
+
+- Added provider-neutral OIDC discovery and Authorization Code + PKCE login initiation.
+- Added callback validation for state, nonce, issuer, audience, JWKS signature, token age, expiry, issued-at, and authorized party.
+- Added pre-provisioned-account enforcement: only ACTIVE users matched by exact issuer + subject receive sessions; no self-registration.
+- Added opaque eight-hour server-side sessions stored as token hashes, session lookup, logout revocation, and secure HttpOnly/SameSite cookies.
+- Added a protected community-request transition API with trusted-Origin checks, bounded request body, server-resolved principal, permission checks, and territorial isolation.
+- Added additive PostgreSQL migration for login transactions and revocable sessions, plus configuration and security documentation.
+- OIDC provider credentials and production callback configuration remain unset. Rate limiting, session/transaction cleanup, controlled-provider integration tests, dependency audit remediation, and independent security review remain required.
+- CI must validate the latest schema, migration, lint, tests, and production build before this package can be considered verified.
