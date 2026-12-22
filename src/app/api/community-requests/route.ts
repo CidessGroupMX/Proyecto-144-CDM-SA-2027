@@ -6,7 +6,7 @@ import { requestInputSchema } from "@/lib/request-schema";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  if (process.env.NODE_ENV === "production" || process.env.ENABLE_DEMO_INTAKE !== "true") {
+  if (process.env.NODE_ENV !== "development" || process.env.ENABLE_DEMO_INTAKE !== "true") {
     return NextResponse.json({ error: "El registro de demostración está deshabilitado." }, { status: 503 });
   }
 
