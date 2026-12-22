@@ -160,5 +160,5 @@ export async function exchangeCodeAndVerifyIdToken(input: {
     throw new Error("OIDC ID token claims are invalid.");
   }
 
-  return { issuer: settings.issuer, subject: verified.payload.sub };
+  return { issuer: settings.issuer, subject: payload.sub };
 }
