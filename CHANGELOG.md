@@ -42,3 +42,12 @@ Los cambios relevantes de Proyecto 144 CDM SA 2027 se registran aquí.
 - Documented the implementation contract and the remaining OIDC/session/route integration gates.
 - These controls are not yet connected to live authentication or protected endpoints; no real user accounts or citizen data should be introduced.
 - Prisma generation, migration execution, tests, lint, typecheck, and build remain pending CI evidence.
+
+## 2026-12-22 — Transactional Community Operations V1
+
+- Added a database-backed request transition service that conditionally updates the current state, appends a case event, and records an audit event in one transaction.
+- Enforced territorial scope for every `requests:*` permission, including implicit checks where callers omit a territory identifier.
+- Added database-level append-only protection for audit events through a PostgreSQL trigger.
+- Added tests for territorial-scope enforcement and documented transaction, concurrency, and security boundaries.
+- The transition service is not exposed through an HTTP route; verified OIDC identity and secure sessions remain prerequisites.
+- PostgreSQL migration execution, integration tests, Prisma generation, and CI validation remain pending.
