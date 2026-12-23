@@ -101,7 +101,6 @@ describe.skipIf(!integrationEnabled)("request transition PostgreSQL integration"
 
   it("rolls back status and case event if the audit insert fails", async () => {
     const fixture = await createFixture();
-    fixtures.push(fixture);
     const invalidActor = randomUUID();
 
     await expect(
@@ -125,7 +124,6 @@ describe.skipIf(!integrationEnabled)("request transition PostgreSQL integration"
 
   it("rejects a stale or invalid transition without adding records", async () => {
     const fixture = await createFixture();
-    fixtures.push(fixture);
 
     await transitionCommunityRequest({
       publicReference: fixture.publicReference,
