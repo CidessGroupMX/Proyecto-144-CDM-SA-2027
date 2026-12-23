@@ -45,14 +45,14 @@ Abrir http://localhost:3000.
 - No introducir nombres, teléfonos, correos, domicilios, datos sensibles ni información política en fixtures o descripciones.
 - No configurar proveedor OIDC productivo ni credenciales reales sin selección formal, revisión de seguridad y configuración controlada.
 - No habilitar intake público, despliegue productivo ni canal oficial.
-- P04.5 cuenta con contador PostgreSQL atómico con HMAC y una integración provisional en la transición de solicitudes (429/Retry-After; fail-closed 503), además de limpieza dry-run por lotes. Faltan rate limiting OIDC sujeto a proxy confiable, scheduler externo, retención de sesiones/transacciones y CI verde; no está habilitado para producción.
+- P04.5 cuenta con contador PostgreSQL atómico con HMAC e integración provisional en la transición de solicitudes (429/Retry-After; fail-closed 503). Se añadió runner de mantenimiento con simulación semanal y aplicación manual condicionada por secreto adicional; retención inicial: 7 días para transacciones OIDC consumidas/expiradas y 30 días tras vencimiento de sesiones. Faltan configuración de secretos, validación del scheduler, rate limiting OIDC sujeto a proxy confiable y CI verde del estado final; no está habilitado para producción.
 - Monitoreo operativo, separación de roles de base de datos, revisión legal/privacidad, validación territorial oficial y revisión independiente de seguridad siguen siendo puertas pendientes.
 
 ## Próximas puertas de aceptación
 
 - **P04.3:** aceptado; pruebas de concurrencia y atomicidad contra PostgreSQL pasaron CI.
 - **P04.4:** lockfile revisado/versionado y auditoría de dependencias. CI contiene un paso temporal para generar y exportar el lockfile auténtico; falta recuperar, revisar e incorporar el artefacto y cerrar la auditoría.
-- **P04.5:** implementación base parcial; integración HTTP, scheduler externo, limpieza con retención definida y CI pendiente.
+- **P04.5:** integración parcial; limpieza programada en dry-run y ejecución manual protegida; quedan configuración de secretos, validación de retención, rate limiting OIDC y CI final.
 - **P04.6–P04.7:** monitoreo/protección operativa y administración segura de usuarios/permisos.
 
 La documentación de arquitectura y seguridad en docs/ define el alcance técnico y las limitaciones vigentes. El PR #1 permanece como borrador y requiere revisión humana antes de cualquier merge.
