@@ -6,6 +6,7 @@ import {
   transitionCommunityRequest
 } from "@/lib/request-transition-service";
 import { REQUEST_STATUSES } from "@/lib/request-workflow";
+import { consumeRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -60,6 +61,36 @@ export async function POST(request: NextRequest) {
   const principal = await getCurrentAuthorizationPrincipal();
   if (!principal) {
     return NextResponse.json({ error: "Se requiere una sesión activa." }, { status: 401 });
+  }
+
+  // Provisional server-side quota. The principal ID is HMACed before storage.
+  // If PostgreSQL or the HMAC secret is unavailable, do not execute mutations.
+  let rateLimit;
+  try {
+    rateLimit = await consumeRateLimit({
+      scope: "community-requests:transition",
+      subject: principal.userId,
+      limit: 30,
+      windowSeconds: 60
+    });
+  } catch {
+    return NextResponse.json(
+      { error: "El control de solicitudes no está disponible temporalmente." },
+      { status: 503, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { error: "Se alcanzó el límite temporal de solicitudes." },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(rateLimit.retryAfterSeconds),
+          "Cache-Control": "no-store"
+        }
+      }
+    );
   }
 
   let body: unknown;
