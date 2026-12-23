@@ -51,7 +51,7 @@ Abrir http://localhost:3000.
 ## Próximas puertas de aceptación
 
 - **P04.3:** aceptado; pruebas de concurrencia y atomicidad contra PostgreSQL pasaron CI.
-- **P04.4:** lockfile revisado/versionado y auditoría de dependencias. CI contiene un paso temporal para generar y exportar el lockfile auténtico; falta recuperar, revisar e incorporar el artefacto y cerrar la auditoría.
+- **P04.4:** lockfile versionado y CI estricto con `npm ci`; auditoría recuperada con 9 hallazgos (2 moderados, 5 altos, 2 críticos). Remediación de vulnerabilidades pendiente; no aprobado para producción.
 - **P04.5:** integración parcial; limpieza programada en dry-run y ejecución manual protegida; quedan configuración de secretos, validación de retención, rate limiting OIDC y CI final.
 - **P04.6–P04.7:** monitoreo/protección operativa y administración segura de usuarios/permisos.
 
