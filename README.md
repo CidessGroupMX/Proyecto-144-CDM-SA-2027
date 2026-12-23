@@ -1,23 +1,24 @@
 # Proyecto 144 — Plataforma comunitaria
 
-Plataforma independiente para participación comunitaria abierta, voluntaria, plural y transparente en Salvador Alvarado, Sinaloa.
+Plataforma independiente en construcción para participación comunitaria abierta, voluntaria, plural y transparente en Salvador Alvarado, Sinaloa. Este repositorio es autónomo y no depende de D360 OS.
 
-## Estado
+## Estado del proyecto
 
-Primera base ejecutable en construcción. Incluye interfaz de demostración, endpoint de captura deshabilitado por defecto, esquema Prisma y migración inicial. No está lista para producción ni constituye un canal oficial de atención.
+La rama de trabajo contiene una base ejecutable Next.js + TypeScript, PostgreSQL + Prisma, identidad OIDC con Authorization Code + PKCE, sesiones opacas revocables, autorización RBAC con alcance territorial, ciclo transaccional de solicitudes y auditoría append-only.
+
+**No está lista para producción y no constituye un canal oficial de atención.** No se ha seleccionado ni conectado un proveedor OIDC real, no hay credenciales productivas y no debe habilitarse registro público ni utilizarse información ciudadana real.
 
 ## Requisitos
 
 - Node.js 22
 - npm
-- PostgreSQL 15 o superior
+- PostgreSQL 16 (PostgreSQL 15 o superior para desarrollo local)
 
 ## Inicio local
 
 ```bash
 cp .env.example .env.local
-# Configura DATABASE_URL para una base PostgreSQL local.
-# Cambia ENABLE_DEMO_INTAKE a true solo en este entorno aislado.
+# Configura DATABASE_URL para una base PostgreSQL local aislada.
 npm install
 npm run db:generate
 npm run db:deploy
@@ -26,18 +27,30 @@ npm run dev
 
 Abrir http://localhost:3000.
 
-## Seguridad de la demostración
+> El lockfile npm revisado y versionado es una puerta pendiente de P04.4. Hasta que se incorpore, la instalación local utiliza `npm install`; CI genera temporalmente un lockfile antes de `npm ci`. No debe describirse todavía como resolución reproducible fijada por lockfile.
 
-- No recopila nombre, teléfono, correo ni domicilio.
-- No incluir datos sensibles ni información política en la descripción.
-- La API devuelve 503 por defecto y está deshabilitada en producción.
-- Utiliza únicamente datos sintéticos durante el desarrollo.
-- No dispone aún de autenticación, autorización por rol, protección antiabuso de producción ni canal oficial de atención.
+## Arquitectura y controles implementados
 
-## Arquitectura
+- **Identidad:** OIDC Authorization Code + PKCE, verificación de ID token con JWKS, issuer/audience y validación de nonce/claims.
+- **Cuentas:** acceso restringido a cuentas previamente provisionadas y activas; no existe autorregistro público.
+- **Sesiones:** tokens opacos almacenados como hashes, cookies HttpOnly y revocación del lado servidor.
+- **Autorización:** RBAC y validación de alcance territorial en servidor; el navegador no determina roles, permisos ni ámbitos.
+- **Solicitudes:** transiciones de estado con permiso explícito y actualización condicional dentro de una transacción PostgreSQL.
+- **Auditoría:** eventos mínimos append-only, protegidos contra UPDATE y DELETE mediante trigger de base de datos.
+- **Calidad:** CI con PostgreSQL, migraciones Prisma, TypeScript, ESLint, Vitest y build de producción.
 
-Monolito modular TypeScript/Next.js, PostgreSQL y Prisma. La identidad OIDC, la matriz de permisos, auditoría completa, retención, endurecimiento y despliegue productivo son etapas posteriores y bloqueantes.
+## Restricciones de seguridad y operación
 
-## Independencia
+- Utilizar exclusivamente datos sintéticos en desarrollo y pruebas.
+- No introducir nombres, teléfonos, correos, domicilios, datos sensibles ni información política en fixtures o descripciones.
+- No configurar proveedor OIDC productivo ni credenciales reales sin selección formal, revisión de seguridad y configuración controlada.
+- No habilitar intake público, despliegue productivo ni canal oficial.
+- Rate limiting, limpieza programada, monitoreo operativo, separación de roles de base de datos, revisión legal/privacidad, validación territorial oficial y revisión independiente de seguridad siguen siendo puertas pendientes.
 
-Este repositorio mantiene arquitectura, identidad, datos, permisos, dependencias, CI/CD e historial propios. No importa ni depende de D360 OS.
+## Próximas puertas de aceptación
+
+- **P04.3:** pruebas de concurrencia y atomicidad contra PostgreSQL.
+- **P04.4:** lockfile revisado/versionado y auditoría de dependencias.
+- **P04.5–P04.7:** rate limiting/limpieza, monitoreo/protección operativa y administración segura de usuarios/permisos.
+
+La documentación de arquitectura y seguridad en `docs/` define el alcance técnico y las limitaciones vigentes. El PR #1 permanece como borrador y requiere revisión humana antes de cualquier merge.
