@@ -181,6 +181,17 @@ model UserSession {
   @@map("user_sessions")
 }
 
+model RateLimitBucket {
+  keyHash     String   @map("key_hash") @db.Char(64)
+  windowStart DateTime @map("window_start") @db.Timestamptz(6)
+  count       Int      @default(0)
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz(6)
+
+  @@id([keyHash, windowStart])
+  @@index([expiresAt])
+  @@map("rate_limit_buckets")
+}
+
 model OidcLoginTransaction {
   id           String    @id @default(uuid()) @db.Uuid
   stateHash    String    @unique @map("state_hash") @db.Char(64)
