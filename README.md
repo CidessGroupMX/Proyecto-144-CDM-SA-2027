@@ -45,7 +45,7 @@ Abrir http://localhost:3000.
 - No introducir nombres, teléfonos, correos, domicilios, datos sensibles ni información política en fixtures o descripciones.
 - No configurar proveedor OIDC productivo ni credenciales reales sin selección formal, revisión de seguridad y configuración controlada.
 - No habilitar intake público, despliegue productivo ni canal oficial.
-- P04.5 cuenta con primitivas parciales: contador PostgreSQL atómico con HMAC, migración y limpieza dry-run por lotes. Aún no está integrado en endpoints ni dispone de scheduler externo; no está activado.
+- P04.5 cuenta con contador PostgreSQL atómico con HMAC y una integración provisional en la transición de solicitudes (429/Retry-After; fail-closed 503), además de limpieza dry-run por lotes. Faltan rate limiting OIDC sujeto a proxy confiable, scheduler externo, retención de sesiones/transacciones y CI verde; no está habilitado para producción.
 - Monitoreo operativo, separación de roles de base de datos, revisión legal/privacidad, validación territorial oficial y revisión independiente de seguridad siguen siendo puertas pendientes.
 
 ## Próximas puertas de aceptación
