@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { prisma } from "./prisma";
 import { RequestTransitionError, transitionCommunityRequest } from "./request-transition-service";
 import type { AuthorizationPrincipal } from "./authorization";
@@ -59,6 +59,10 @@ async function createFixture(): Promise<Fixture> {
 
 
 describe.skipIf(!integrationEnabled)("request transition PostgreSQL integration", () => {
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
   it("allows exactly one winner for concurrent transitions and writes one event plus one audit", async () => {
     const fixture = await createFixture();
 
