@@ -1,0 +1,26 @@
+:root { color-scheme: light; --ink: #17211f; --muted: #5b6965; --line: #dce5e1; --surface: #fff; --canvas: #f3f7f5; --accent: #176b55; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font-family: Arial, Helvetica, sans-serif; }
+.shell { width: min(860px, calc(100% - 32px)); margin: 0 auto; padding: 56px 0 32px; }
+.hero { margin-bottom: 28px; }
+.eyebrow { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+h1 { margin: 10px 0; font-size: clamp(40px, 7vw, 64px); letter-spacing: -.05em; }
+h2 { margin-top: 0; font-size: 24px; }
+.lead { max-width: 650px; color: var(--muted); font-size: 19px; line-height: 1.5; }
+.notice { padding: 12px 14px; border-left: 3px solid #bd8a2c; background: #fff8e9; color: #5f4a21; font-size: 14px; line-height: 1.5; }
+.panel { padding: clamp(20px, 4vw, 36px); border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: 0 12px 36px #14251c0a; }
+.muted { color: var(--muted); line-height: 1.5; }
+form { display: grid; gap: 18px; margin-top: 24px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+label { display: grid; gap: 8px; font-size: 14px; font-weight: 700; }
+input, select, textarea { width: 100%; border: 1px solid #cbd8d2; border-radius: 9px; padding: 12px; background: white; color: var(--ink); font: inherit; font-weight: 400; }
+textarea { resize: vertical; }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px solid #176b5540; outline-offset: 2px; border-color: var(--accent); }
+button { justify-self: start; border: 0; border-radius: 9px; padding: 13px 18px; background: var(--accent); color: white; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: .6; cursor: wait; }
+.error, .success { margin-top: 18px; padding: 14px; border-radius: 10px; }
+.error { background: #fff0ef; color: #8c2923; }
+.success { background: #eaf6f0; color: #15533f; }
+.success p { margin: 6px 0 0; }
+footer { padding: 24px 0; color: var(--muted); font-size: 13px; text-align: center; }
+@media (max-width: 600px) { .shell { padding-top: 32px; } .grid { grid-template-columns: 1fr; } }

@@ -1,0 +1,43 @@
+name: Scheduled data maintenance
+
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Apply deletions (requires P144_CLEANUP_APPLY secret=true)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proyecto144-maintenance
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - name: Dry-run scheduled cleanup
+        if: github.event_name == 'schedule' || inputs.apply != true
+        run: node scripts/maintenance/cleanup-expired.mjs
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - name: Apply cleanup after explicit manual confirmation
+        if: github.event_name == 'workflow_dispatch' && inputs.apply == true
+        run: node scripts/maintenance/cleanup-expired.mjs --apply
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          P144_CLEANUP_APPLY: ${{ secrets.P144_CLEANUP_APPLY }}

@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, "work/foundation-architecture"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proyecto144-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: proyecto144
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d proyecto144"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/proyecto144?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Verify toolchain and install from committed lockfile
+        run: |
+          node --version
+          npm --version
+          npm ci
+      - name: Capture dependency audit (non-blocking evidence)
+        run: npm audit --json > npm-audit.json || true
+      - name: Export P04.4 dependency evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: p044-dependency-evidence-${{ github.run_id }}
+          path: |
+            package-lock.json
+            npm-audit.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Validate maintenance runner syntax
+        run: node --check scripts/maintenance/cleanup-expired.mjs
+      - run: npm run db:generate
+      - run: npm run db:deploy
+      - name: Execute maintenance dry-run against CI PostgreSQL
+        run: node scripts/maintenance/cleanup-expired.mjs
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build
