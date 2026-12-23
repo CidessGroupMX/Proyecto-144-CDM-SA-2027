@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { afterAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { prisma } from "./prisma";
 import { RequestTransitionError, transitionCommunityRequest } from "./request-transition-service";
 import type { AuthorizationPrincipal } from "./authorization";
@@ -57,32 +57,10 @@ async function createFixture(): Promise<Fixture> {
   };
 }
 
-async function cleanupFixture(fixture: Fixture): Promise<void> {
-  const request = await prisma.communityRequest.findUnique({
-    where: { publicReference: fixture.publicReference },
-    select: { id: true }
-  });
-  if (request) {
-    await prisma.auditEvent.deleteMany({ where: { resourceId: request.id } });
-    await prisma.caseEvent.deleteMany({ where: { requestId: request.id } });
-    await prisma.communityRequest.delete({ where: { id: request.id } });
-  }
-  await prisma.territoryScope.deleteMany({ where: { userId: fixture.userId } });
-  await prisma.territoryUnit.delete({ where: { id: fixture.territoryUnitId } });
-  await prisma.user.delete({ where: { id: fixture.userId } });
-}
 
 describe.skipIf(!integrationEnabled)("request transition PostgreSQL integration", () => {
-  const fixtures: Fixture[] = [];
-
-  afterAll(async () => {
-    for (const fixture of fixtures) await cleanupFixture(fixture);
-    await prisma.$disconnect();
-  });
-
   it("allows exactly one winner for concurrent transitions and writes one event plus one audit", async () => {
     const fixture = await createFixture();
-    fixtures.push(fixture);
 
     const attempts = await Promise.allSettled([
       transitionCommunityRequest({
