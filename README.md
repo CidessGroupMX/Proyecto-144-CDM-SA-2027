@@ -45,14 +45,14 @@ Abrir http://localhost:3000.
 - No introducir nombres, teléfonos, correos, domicilios, datos sensibles ni información política en fixtures o descripciones.
 - No configurar proveedor OIDC productivo ni credenciales reales sin selección formal, revisión de seguridad y configuración controlada.
 - No habilitar intake público, despliegue productivo ni canal oficial.
-- Rate limiting y limpieza programada tienen diseño documentado en docs/06-quality-assurance/P04.5-RATE-LIMITING-AND-CLEANUP.md; todavía no están implementados ni activados.
+- P04.5 cuenta con primitivas parciales: contador PostgreSQL atómico con HMAC, migración y limpieza dry-run por lotes. Aún no está integrado en endpoints ni dispone de scheduler externo; no está activado.
 - Monitoreo operativo, separación de roles de base de datos, revisión legal/privacidad, validación territorial oficial y revisión independiente de seguridad siguen siendo puertas pendientes.
 
 ## Próximas puertas de aceptación
 
 - **P04.3:** aceptado; pruebas de concurrencia y atomicidad contra PostgreSQL pasaron CI.
 - **P04.4:** lockfile revisado/versionado y auditoría de dependencias. CI contiene un paso temporal para generar y exportar el lockfile auténtico; falta recuperar, revisar e incorporar el artefacto y cerrar la auditoría.
-- **P04.5:** diseño documentado; implementación de rate limiting PostgreSQL y limpieza programada pendiente.
+- **P04.5:** implementación base parcial; integración HTTP, scheduler externo, limpieza con retención definida y CI pendiente.
 - **P04.6–P04.7:** monitoreo/protección operativa y administración segura de usuarios/permisos.
 
 La documentación de arquitectura y seguridad en docs/ define el alcance técnico y las limitaciones vigentes. El PR #1 permanece como borrador y requiere revisión humana antes de cualquier merge.
