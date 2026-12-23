@@ -44,7 +44,9 @@ jobs:
           git add package-lock.json
           if ! git diff --cached --quiet; then
             git commit -m "build: add canonical npm lockfile"
-            git push origin HEAD:${GITHUB_REF_NAME}
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}"
+            git push origin HEAD:"${GITHUB_REF_NAME}"
           else
             echo "package-lock.json is already current"
           fi
