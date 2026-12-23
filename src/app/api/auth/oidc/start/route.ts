@@ -19,14 +19,6 @@ export async function GET() {
     const now = new Date();
     const expiresAt = new Date(now.getTime() + 5 * 60 * 1000);
 
-    await prisma.oidcLoginTransaction.deleteMany({
-      where: { expiresAt: { lt: now } }
-    });
-
-    await prisma.userSession.deleteMany({
-      where: { expiresAt: { lt: now } }
-    });
-
     await prisma.oidcLoginTransaction.create({
       data: {
         id: transactionId,
