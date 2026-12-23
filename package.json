@@ -30,5 +30,10 @@
     "prisma": "^6.19.0",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"
-  }
+  },
+  "engines": {
+    "node": ">=22 <23",
+    "npm": ">=10.9.9"
+  },
+  "packageManager": "npm@10.9.9"
 }
