@@ -37,8 +37,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # Temporary until a reviewed package-lock.json is committed.
-      - run: npm install --package-lock-only --ignore-scripts
+      # Temporary bootstrap: generate the real npm lockfile and export it for review.
+      - name: Generate npm lockfile
+        run: |
+          node --version
+          npm --version
+          npm install --package-lock-only --ignore-scripts
+      - name: Export generated lockfile (temporary P04.4 bootstrap)
+        uses: actions/upload-artifact@v4
+        with:
+          name: p044-package-lock-${{ github.run_id }}
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 3
       - run: npm ci
       - run: npm run db:generate
       - run: npm run db:deploy
