@@ -27,7 +27,7 @@ npm run dev
 
 Abrir http://localhost:3000.
 
-> El lockfile npm revisado y versionado es una puerta pendiente de P04.4. Hasta que se incorpore, la instalación local utiliza `npm install`; CI genera temporalmente un lockfile antes de `npm ci`. No debe describirse todavía como resolución reproducible fijada por lockfile.
+> El lockfile npm revisado y versionado es una puerta pendiente de P04.4. Hasta que se incorpore, la instalación local utiliza npm install. CI genera temporalmente un lockfile y publica un artefacto de revisión antes de npm ci; no debe describirse todavía como resolución reproducible fijada por lockfile.
 
 ## Arquitectura y controles implementados
 
@@ -37,7 +37,7 @@ Abrir http://localhost:3000.
 - **Autorización:** RBAC y validación de alcance territorial en servidor; el navegador no determina roles, permisos ni ámbitos.
 - **Solicitudes:** transiciones de estado con permiso explícito y actualización condicional dentro de una transacción PostgreSQL.
 - **Auditoría:** eventos mínimos append-only, protegidos contra UPDATE y DELETE mediante trigger de base de datos.
-- **Calidad:** CI con PostgreSQL, migraciones Prisma, TypeScript, ESLint, Vitest y build de producción.
+- **Calidad:** CI con PostgreSQL, migraciones Prisma, TypeScript, ESLint, Vitest y build de producción. P04.3 (concurrencia, atomicidad y rollback) pasó CI en commit cc1e29010bbfe6138592386f28a9707538ee5f3d.
 
 ## Restricciones de seguridad y operación
 
@@ -45,12 +45,14 @@ Abrir http://localhost:3000.
 - No introducir nombres, teléfonos, correos, domicilios, datos sensibles ni información política en fixtures o descripciones.
 - No configurar proveedor OIDC productivo ni credenciales reales sin selección formal, revisión de seguridad y configuración controlada.
 - No habilitar intake público, despliegue productivo ni canal oficial.
-- Rate limiting, limpieza programada, monitoreo operativo, separación de roles de base de datos, revisión legal/privacidad, validación territorial oficial y revisión independiente de seguridad siguen siendo puertas pendientes.
+- Rate limiting y limpieza programada tienen diseño documentado en docs/06-quality-assurance/P04.5-RATE-LIMITING-AND-CLEANUP.md; todavía no están implementados ni activados.
+- Monitoreo operativo, separación de roles de base de datos, revisión legal/privacidad, validación territorial oficial y revisión independiente de seguridad siguen siendo puertas pendientes.
 
 ## Próximas puertas de aceptación
 
-- **P04.3:** pruebas de concurrencia y atomicidad contra PostgreSQL.
-- **P04.4:** lockfile revisado/versionado y auditoría de dependencias.
-- **P04.5–P04.7:** rate limiting/limpieza, monitoreo/protección operativa y administración segura de usuarios/permisos.
+- **P04.3:** aceptado; pruebas de concurrencia y atomicidad contra PostgreSQL pasaron CI.
+- **P04.4:** lockfile revisado/versionado y auditoría de dependencias. CI contiene un paso temporal para generar y exportar el lockfile auténtico; falta recuperar, revisar e incorporar el artefacto y cerrar la auditoría.
+- **P04.5:** diseño documentado; implementación de rate limiting PostgreSQL y limpieza programada pendiente.
+- **P04.6–P04.7:** monitoreo/protección operativa y administración segura de usuarios/permisos.
 
-La documentación de arquitectura y seguridad en `docs/` define el alcance técnico y las limitaciones vigentes. El PR #1 permanece como borrador y requiere revisión humana antes de cualquier merge.
+La documentación de arquitectura y seguridad en docs/ define el alcance técnico y las limitaciones vigentes. El PR #1 permanece como borrador y requiere revisión humana antes de cualquier merge.
