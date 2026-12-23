@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
 
   // Provisional server-side quota. The principal ID is HMACed before storage.
   // If PostgreSQL or the HMAC secret is unavailable, do not execute mutations.
-  let rateLimit;
+  let rateLimit: Awaited<ReturnType<typeof consumeRateLimit>>;
   try {
     rateLimit = await consumeRateLimit({
       scope: "community-requests:transition",
