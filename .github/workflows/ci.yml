@@ -58,6 +58,8 @@ jobs:
         run: node --check scripts/maintenance/cleanup-expired.mjs
       - run: npm run db:generate
       - run: npm run db:deploy
+      - name: Execute maintenance dry-run against CI PostgreSQL
+        run: node scripts/maintenance/cleanup-expired.mjs
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run test
